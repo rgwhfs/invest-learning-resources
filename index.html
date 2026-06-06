@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>供需曲线交互演示 - 100 小时投资理财计划</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+        .card h3 {
+            color: #764ba2;
+            margin: 20px 0 10px 0;
+            font-size: 1.3em;
+        }
+        .canvas-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        canvas {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .info-box h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        .info-box p {
+            color: #555;
+            line-height: 1.6;
+        }
+        .highlight {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+        .highlight strong {
+            color: #856404;
+        }
+        .formula {
+            background: #2d3748;
+            color: #68d391;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: "Courier New", monospace;
+            margin: 10px 0;
+            font-size: 1.1em;
+        }
+        .case-study {
+            background: linear-gradient(135deg, #e0e7ff 0%, #d1d5f7 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .case-study h4 {
+            color: #4c1d95;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .comparison-table th,
+        .comparison-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+        }
+        .comparison-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        .comparison-table tr:hover {
+            background: #e0e7ff;
+        }
+        .progress-bar {
+            background: #e0e7ff;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-weight: bold;
+        }
+        .emoji {
+            font-size: 1.5em;
+        }
+        .tip {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .tip strong {
+            color: #065f46;
+        }
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .card {
+                padding: 15px;
+            }
+            canvas {
+                width: 100% !important;
+                height: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 供需曲线交互演示</h1>
+            <p>100 小时投资理财系统学习计划 · 第一阶段第 2 课</p>
+        </div>
+
+        <!-- 核心概念 -->
+        <div class="card">
+            <h2>🎯 核心概念</h2>
+            
+            <h3>需求定律</h3>
+            <div class="formula">价格 ↑ → 需求量 ↓ （其他条件不变）</div>
+            
+            <h3>供给定律</h3>
+            <div class="formula">价格 ↑ → 供给量 ↑ （其他条件不变）</div>
+
+            <div class="highlight">
+                <strong>⚠️ 关键点：</strong> "其他条件不变"在现实中经常变化！收入、偏好、政策、技术……这些都会让整条曲线<b>移动</b>，而不仅仅是沿着曲线滑动。
+            </div>
+        </div>
+
+        <!-- 交互演示 -->
+        <div class="card">
+            <h2>🖱️ 交互演示：供需均衡</h2>
+            <div class="canvas-container">
+                <canvas id="supplyDemandCanvas" width="700" height="500"></canvas>
+            </div>
+            <div class="controls">
+                <button class="btn" onclick="shiftDemand('right')">📈 需求增加（右移）</button>
+                <button class="btn" onclick="shiftDemand('left')">📉 需求减少（左移）</button>
+                <button class="btn" onclick="shiftSupply('right')">🏭 供给增加（右移）</button>
+                <button class="btn" onclick="shiftSupply('left')">🏭 供给减少（左移）</button>
+                <button class="btn" onclick="resetGraph()">🔄 重置</button>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-box">
+                    <h4>📍 均衡价格</h4>
+                    <p id="equilibriumPrice">¥50.00</p>
+                </div>
+                <div class="info-box">
+                    <h4>📦 均衡数量</h4>
+                    <p id="equilibriumQuantity">100 单位</p>
+                </div>
+                <div class="info-box">
+                    <h4>📊 市场状态</h4>
+                    <p id="marketState">供需平衡</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 动态变化规律 -->
+        <div class="card">
+            <h2>⚙️ 供需变化规律表</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>变化情景</th>
+                        <th>曲线移动</th>
+                        <th>均衡价格</th>
+                        <th>均衡数量</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>需求增加</td>
+                        <td>D → D'（右移）</td>
+                        <td>📈 上涨</td>
+                        <td>📈 增加</td>
+                    </tr>
+                    <tr>
+                        <td>需求减少</td>
+                        <td>D ← D'（左移）</td>
+                        <td>📉 下跌</td>
+                        <td>📉 减少</td>
+                    </tr>
+                    <tr>
+                        <td>供给增加</td>
+                        <td>S → S'（右移）</td>
+                        <td>📉 下跌</td>
+                        <td>📈 增加</td>
+                    </tr>
+                    <tr>
+                        <td>供给减少</td>
+                        <td>S ← S'（左移）</td>
+                        <td>📈 上涨</td>
+                        <td>📉 减少</td>
+                    </tr>
+                    <tr>
+                        <td>需求↑ + 供给↑</td>
+                        <td>D→D', S→S'</td>
+                        <td>❓ 不确定</td>
+                        <td>📈 大幅增加</td>
+                    </tr>
+                    <tr>
+                        <td>需求↑ + 供给↓</td>
+                        <td>D→D', S←S'</td>
+                        <td>📈 大幅上涨</td>
+                        <td>❓ 不确定</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="tip">
+                <strong>💡 投资 Insight：</strong> "❓ 不确定"的情况最有投资价值！因为市场分歧大，你比市场多一步预判就能获得超额收益。
+            </div>
+        </div>
+
+        <!-- 行业案例 -->
+        <div class="card">
+            <h2>📈 真实案例：光伏行业周期</h2>
+            
+            <div class="case-study">
+                <h4>📅 2020-2022：需求爆发 + 供给滞后 → 价格暴涨</h4>
+                <p><strong>需求侧：</strong> 碳中和政策 → 全球光伏装机激增（需求曲线右移）</p>
+                <p><strong>供给侧：</strong> 产能建设需要 18-24 个月（供给曲线短期不动）</p>
+                <p><strong>结果：</strong> 硅料价格 <span style="color: #dc2626; font-weight: bold;">60 元/kg → 300 元/kg</span>（涨幅 400%）</p>
+            </div>
+
+            <div class="case-study" style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);">
+                <h4>📅 2023-2024：供给爆发式释放 → 价格崩盘</h4>
+                <p><strong>需求侧：</strong> 仍在增长，但增速放缓</p>
+                <p><strong>供给侧：</strong> 前两年疯狂扩产的产能集中释放（供给曲线大幅右移）</p>
+                <p><strong>结果：</strong> 硅料价格 <span style="color: #16a34a; font-weight: bold;">300 元/kg → 60 元/kg</span>（跌幅 80%），全行业亏损</p>
+            </div>
+
+            <div class="highlight">
+                <strong>🎯 投资教训：</strong> 看到"供不应求→价格涨"时，要问：<b>产能扩张周期多长？</b> 长周期行业（光伏、半导体、养殖）更容易出现"蛛网周期"（价格大幅波动）。
+            </div>
+        </div>
+
+        <!-- 茅台案例 -->
+        <div class="card">
+            <h2>🍶 对比案例：茅台 vs 二三线白酒</h2>
+            
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>维度</th>
+                        <th>贵州茅台</th>
+                        <th>二三线白酒</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>需求曲线</strong></td>
+                        <td>极度刚性（社交货币、收藏属性、送礼刚需）</td>
+                        <td>弹性大（可替代、品牌忠诚度低）</td>
+                    </tr>
+                    <tr>
+                        <td><strong>供给曲线</strong></td>
+                        <td>产能受限（5 年产酒周期、赤水河地理限制、工艺复杂）</td>
+                        <td>产能充足（可快速扩产）</td>
+                    </tr>
+                    <tr>
+                        <td><strong>均衡结果</strong></td>
+                        <td>长期供不应求，价格稳中有升，经销商加价抢货</td>
+                        <td>供过于求，频繁促销打折，库存积压</td>
+                    </tr>
+                    <tr>
+                        <td><strong>投资启示</strong></td>
+                        <td colspan="2"><strong>好生意 = 需求曲线硬 + 供给曲线受约束</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 学习进度 -->
+        <div class="card">
+            <h2>📋 学习进度</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 11.5%;" id="progressBar">1.5 / 13h</div>
+            </div>
+            <p><strong>第一阶段：经济学基础</strong> 进度：11.5%（1.5/13 小时）</p>
+            <p style="margin-top: 10px;">
+                ✅ 稀缺性、机会成本与边际思维（0.5h）<br>
+                ✅ 供给与需求曲线（1h）<br>
+                🔜 弹性理论在投资中的应用（0.5h）<br>
+                🔜 成本结构与企业盈利（1h）
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('supplyDemandCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 初始参数
+        let demandShift = 0;
+        let supplyShift = 0;
+        const baseDemandIntercept = 450;
+        const baseSupplyIntercept = 50;
+        const slope = 0.8;
+        
+        function drawGrid() {
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            
+            // 网格线
+            for (let i = 0; i <= 10; i++) {
+                const x = 50 + i * 60;
+                ctx.beginPath();
+                ctx.moveTo(x, 50);
+                ctx.lineTo(x, 450);
+                ctx.stroke();
+                
+                const y = 50 + i * 40;
+                ctx.beginPath();
+                ctx.moveTo(50, y);
+                ctx.lineTo(650, y);
+                ctx.stroke();
+            }
+            
+            // 坐标轴
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(50, 50);
+            ctx.lineTo(50, 450);
+            ctx.lineTo(650, 450);
+            ctx.stroke();
+            
+            // 轴标签
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('价格 (P)', 20, 30);
+            ctx.fillText('数量 (Q)', 620, 480);
+        }
+        
+        function drawDemandCurve(shift) {
+            const intercept = baseDemandIntercept - shift * 30;
+            const x1 = 0;
+            const y1 = 450 - (intercept - slope * x1) * 0.8;
+            const x2 = 500;
+            const y2 = 450 - (intercept - slope * x2) * 0.8;
+            
+            ctx.strokeStyle = shift === 0 ? '#dc2626' : '#f87171';
+            ctx.lineWidth = 3;
+            ctx.setLineDash(shift === 0 ? [] : [10, 5]);
+            ctx.beginPath();
+            ctx.moveTo(50 + x1, y1);
+            ctx.lineTo(50 + x2, y2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            ctx.fillStyle = shift === 0 ? '#dc2626' : '#f87171';
+            ctx.font = 'bold 18px Arial';
+            ctx.fillText(shift === 0 ? 'D' : "D'", 580, y2 - 10);
+        }
+        
+        function drawSupplyCurve(shift) {
+            const intercept = baseSupplyIntercept + shift * 30;
+            const x1 = 0;
+            const y1 = 450 - (intercept + slope * x1) * 0.8;
+            const x2 = 500;
+            const y2 = 450 - (intercept + slope * x2) * 0.8;
+            
+            ctx.strokeStyle = shift === 0 ? '#2563eb' : '#60a5fa';
+            ctx.lineWidth = 3;
+            ctx.setLineDash(shift === 0 ? [] : [10, 5]);
+            ctx.beginPath();
+            ctx.moveTo(50 + x1, y1);
+            ctx.lineTo(50 + x2, y2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            ctx.fillStyle = shift === 0 ? '#2563eb' : '#60a5fa';
+            ctx.font = 'bold 18px Arial';
+            ctx.fillText(shift === 0 ? 'S' : "S'", 580, y2 + 20);
+        }
+        
+        function calculateEquilibrium() {
+            const demandIntercept = baseDemandIntercept - demandShift * 30;
+            const supplyIntercept = baseSupplyIntercept + supplyShift * 30;
+            
+            const q = (demandIntercept - supplyIntercept) / (2 * slope);
+            const p = demandIntercept - slope * q;
+            
+            return { p, q };
+        }
+        
+        function drawEquilibrium() {
+            const eq = calculateEquilibrium();
+            const x = 50 + eq.q;
+            const y = 450 - eq.p * 0.8;
+            
+            // 画点
+            ctx.fillStyle = '#764ba2';
+            ctx.beginPath();
+            ctx.arc(x, y, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 画虚线到坐标轴
+            ctx.strokeStyle = '#999';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, 450);
+            ctx.moveTo(x, y);
+            ctx.lineTo(50, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // 更新信息
+            document.getElementById('equilibriumPrice').textContent = '¥' + eq.p.toFixed(2);
+            document.getElementById('equilibriumQuantity').textContent = eq.q.toFixed(0) + ' 单位';
+            
+            const state = Math.abs(demandShift) < 0.1 && Math.abs(supplyShift) < 0.1 
+                ? '✅ 供需平衡' 
+                : '⚠️ 动态调整中';
+            document.getElementById('marketState').textContent = state;
+        }
+        
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+            drawDemandCurve(demandShift);
+            drawSupplyCurve(supplyShift);
+            drawEquilibrium();
+        }
+        
+        function shiftDemand(direction) {
+            if (direction === 'right') demandShift += 2;
+            else demandShift -= 2;
+            draw();
+        }
+        
+        function shiftSupply(direction) {
+            if (direction === 'right') supplyShift += 2;
+            else supplyShift -= 2;
+            draw();
+        }
+        
+        function resetGraph() {
+            demandShift = 0;
+            supplyShift = 0;
+            draw();
+        }
+        
+        // 初始化
+        draw();
+    </script>
+</body>
+</html>
